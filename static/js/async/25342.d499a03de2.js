@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunknewapi_web=self.rspackChunknewapi_web||[]).push([[25342],{53067(e,s,n){n.r(s);var r=n(72361),u=n(85635),a=n(8770);function p(){let{slug:e}=a.q.useParams();return(0,r.jsx)(u.B,{slug:e})}n.d(s,{component:()=>p})}}]);
