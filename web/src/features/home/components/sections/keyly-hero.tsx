@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ArrowRight } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { KEYLY_HERO_VIDEO_URL, KEYLY_SHOP_URL } from '../../constants'
@@ -28,6 +29,24 @@ import { KEYLY_HERO_VIDEO_URL, KEYLY_SHOP_URL } from '../../constants'
  */
 export function KeylyHero() {
   const { t } = useTranslation()
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const attach = () => {
+      const video = videoRef.current
+      if (!video || video.src) return
+      video.src = KEYLY_HERO_VIDEO_URL
+      void video.play().catch(() => {
+        // Autoplay can be refused (e.g. data saver); the backdrop stays.
+      })
+    }
+    if (document.readyState === 'complete') {
+      attach()
+      return
+    }
+    window.addEventListener('load', attach, { once: true })
+    return () => window.removeEventListener('load', attach)
+  }, [])
   const capabilities = [
     t('OpenAI compatible'),
     t('Streaming output'),
@@ -41,9 +60,13 @@ export function KeylyHero() {
     // the video's light grey), so the cube never sits under the text.
     <section className='md:bg-background relative min-h-[max(700px,100svh)] w-full overflow-hidden bg-[#e4e4e9]'>
       <div className='absolute inset-x-0 bottom-0 h-[42%] [mask-image:linear-gradient(to_bottom,transparent,black_30%)] md:inset-0 md:h-full md:[mask-image:none]'>
+        {/* Keyly API (speed): the video source is attached after the page's
+            load event so it never competes with the headline for bandwidth;
+            the matched backdrop colour stands in until it starts. */}
         <video
+          ref={videoRef}
           className='size-full object-cover object-center md:object-bottom'
-          src={KEYLY_HERO_VIDEO_URL}
+          preload='none'
           autoPlay
           muted
           loop

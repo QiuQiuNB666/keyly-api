@@ -16,34 +16,63 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import i18n from 'i18next'
+import i18n, { type BackendModule, type ResourceLanguage } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
 import { convertDetectedLanguage } from './languages'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
-import ja from './locales/ja.json'
-import ru from './locales/ru.json'
-import vi from './locales/vi.json'
-import zhTW from './locales/zh-TW.json'
 import zhCN from './locales/zh.json'
 
-export const resources = {
-  en,
-  zhCN,
-  fr,
-  ru,
-  ja,
-  vi,
-  zhTW,
-} as const
+// Keyly API (speed): locale files are 0.6–0.8 MB each; bundling all seven put
+// ~4.6 MB of JSON in the entry chunk. Simplified Chinese (this site's main
+// audience) stays bundled so first paint never waits; every other locale,
+// including the `en` fallback, is its own lazy chunk. Keys are English source
+// strings, so a not-yet-loaded locale briefly shows readable English.
+type LocaleModule = { default?: { translation: ResourceLanguage } } & {
+  translation?: ResourceLanguage
+}
+const localeLoaders: Record<string, () => Promise<LocaleModule>> = {
+  en: () => import('./locales/en.json'),
+  fr: () => import('./locales/fr.json'),
+  ru: () => import('./locales/ru.json'),
+  ja: () => import('./locales/ja.json'),
+  vi: () => import('./locales/vi.json'),
+  zhTW: () => import('./locales/zh-TW.json'),
+}
 
-i18n
+const lazyLocaleBackend: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(language, _namespace, callback) {
+    const load = localeLoaders[language]
+    if (!load) {
+      callback(null, {})
+      return
+    }
+    void (async () => {
+      let strings: ResourceLanguage | null = null
+      let failure: Error | null = null
+      try {
+        const mod = await load()
+        strings = mod.default?.translation ?? mod.translation ?? {}
+      } catch (error) {
+        failure = error as Error
+      }
+      callback(failure, strings)
+    })()
+  },
+}
+
+/** Resolves once the detected language (and fallback) have loaded. */
+export const i18nReady = i18n
+  .use(lazyLocaleBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
+    resources: { zhCN },
+    partialBundledLanguages: true,
+    ns: ['translation'],
+    defaultNS: 'translation',
     fallbackLng: 'en',
     supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
     load: 'currentOnly',
@@ -52,6 +81,8 @@ i18n
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
     },
+    // Render immediately; lazily loaded locales re-render when they arrive.
+    react: { useSuspense: false },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],

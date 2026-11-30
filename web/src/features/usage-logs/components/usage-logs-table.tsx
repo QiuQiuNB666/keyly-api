@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +27,7 @@ import {
   DataTableRow,
   useDataTable,
 } from '@/components/data-table'
+import { Button } from '@/components/ui/button'
 import {
   getAdminPlans,
   getSelfSubscriptionFull,
@@ -238,6 +239,16 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
       emptyDescription={t(
         'No usage logs available. Logs will appear here once API calls are made.'
       )}
+      // Keyly API: point first-time buyers at the integration docs
+      emptyAction={
+        <Button
+          variant='outline'
+          className='rounded-full px-5'
+          render={<Link to='/docs' />}
+        >
+          {t('wallet.recent.usageAction')}
+        </Button>
+      }
       skeletonKeyPrefix='usage-log-skeleton'
       applyHeaderSize
       tableClassName={cn(

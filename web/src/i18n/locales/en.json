@@ -7843,6 +7843,7 @@
     "mobileNav.wallet": "Wallet",
     "mobileNav.logs": "Logs",
     "mobileNav.docs": "Docs",
-    "balanceAlert.suffix": ""
+    "balanceAlert.suffix": "",
+    "wallet.redeem.notOpen": "Redeeming is not open yet. Once it opens you can redeem here; credited balance does not expire."
   }
 }

@@ -127,7 +127,7 @@ export function WalletHero(props: WalletHeroProps) {
             // Pasted codes often carry spaces or line breaks; strip them.
             onChange={(event) =>
               props.onRedemptionCodeChange(
-                event.target.value.replace(/\s+/g, '')
+                event.target.value.replaceAll(/\s+/g, '')
               )
             }
             aria-invalid={codeInvalid || undefined}
@@ -181,9 +181,7 @@ export function WalletHero(props: WalletHeroProps) {
             id='wallet-redemption-hint'
             className='text-foreground/60 mt-3.5 pl-5 text-sm'
           >
-            {t(
-              'Redemption codes are disabled until the administrator confirms compliance terms.'
-            )}
+            {t('wallet.redeem.notOpen')}
           </p>
         )}
       </div>
