@@ -7844,6 +7844,7 @@
     "mobileNav.logs": "日誌",
     "mobileNav.docs": "文件",
     "balanceAlert.suffix": "時提醒我",
-    "wallet.redeem.notOpen": "兌換功能還沒開放，開放後就能在這裡兌換，到帳後不過期。"
+    "wallet.redeem.notOpen": "兌換功能還沒開放，開放後就能在這裡兌換，到帳後不過期。",
+    "signup.signedIn": "帳戶已建立，已為你登入"
   }
 }

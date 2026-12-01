@@ -7844,6 +7844,7 @@
     "mobileNav.logs": "日志",
     "mobileNav.docs": "文档",
     "balanceAlert.suffix": "时提醒我",
-    "wallet.redeem.notOpen": "兑换功能还没开放，开放后就能在这里兑换，到账后不过期。"
+    "wallet.redeem.notOpen": "兑换功能还没开放，开放后就能在这里兑换，到账后不过期。",
+    "signup.signedIn": "账户已创建，已为你登录"
   }
 }

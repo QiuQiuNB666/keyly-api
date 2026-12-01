@@ -23,6 +23,8 @@ import { SectionPageLayout } from '@/components/layout'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
+import { ROLE } from '@/lib/roles'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
@@ -276,6 +278,14 @@ export function Wallet(props: WalletProps) {
     return topupInfo?.discount?.[topupAmount] || DEFAULT_DISCOUNT_RATE
   }, [topupInfo, topupAmount])
 
+  const isAdmin = useAuthStore(
+    (state) => (state.auth.user?.role ?? 0) >= ROLE.ADMIN
+  )
+  const showAffiliate =
+    isAdmin ||
+    (topupInfo?.payment_compliance_confirmed !== false &&
+      topupInfo?.enable_redemption !== false)
+
   const hasOnlineTopup = Boolean(
     topupInfo?.enable_online_topup ||
     topupInfo?.enable_stripe_topup ||
@@ -312,15 +322,19 @@ export function Wallet(props: WalletProps) {
                   redeeming={redeeming}
                   topupLink={topupInfo?.topup_link}
                 />
-                <AffiliateRewardsCard
-                  user={user}
-                  affiliateLink={affiliateLink}
-                  onTransfer={() => setTransferDialogOpen(true)}
-                  complianceConfirmed={
-                    topupInfo?.payment_compliance_confirmed !== false
-                  }
-                  loading={affiliateLoading}
-                />
+                {/* Keyly API: buyers see the referral card only once redeeming
+                    and payment compliance are enabled; admins always do. */}
+                {showAffiliate && (
+                  <AffiliateRewardsCard
+                    user={user}
+                    affiliateLink={affiliateLink}
+                    onTransfer={() => setTransferDialogOpen(true)}
+                    complianceConfirmed={
+                      topupInfo?.payment_compliance_confirmed !== false
+                    }
+                    loading={affiliateLoading}
+                  />
+                )}
               </div>
               <RecentActivity topupLink={topupInfo?.topup_link} />
             </div>

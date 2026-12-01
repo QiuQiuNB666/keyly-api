@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/oauth"
 	"github.com/QuantumNous/new-api/service"
@@ -1163,6 +1164,74 @@ func TestOAuthRegistrationPersistsInviter(t *testing.T) {
 			assert.Equal(t, created.Id, existing.Id)
 			require.NoError(t, db.First(&stored, created.Id).Error)
 			assert.Equal(t, tc.want, stored.InviterId, "login must not reassign the inviter")
+		})
+	}
+}
+
+// Keyly API: registration signs the new account in through setupLogin only
+// when no email verification is required; with verification on, the response
+// stays a plain success and no session is created.
+func TestRegisterSignsInOnlyWithoutEmailVerification(t *testing.T) {
+	for _, test := range []struct {
+		name              string
+		emailVerification bool
+		expectSignedIn    bool
+	}{
+		{name: "verification off signs in", emailVerification: false, expectSignedIn: true},
+		{name: "verification on does not sign in", emailVerification: true, expectSignedIn: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			setupSecurityEnrollmentTest(t)
+			require.NoError(t, model.LOG_DB.AutoMigrate(&model.Log{}))
+			previous := []bool{common.RegisterEnabled, common.PasswordRegisterEnabled, common.EmailVerificationEnabled, constant.GenerateDefaultToken}
+			common.RegisterEnabled, common.PasswordRegisterEnabled = true, true
+			common.EmailVerificationEnabled = test.emailVerification
+			constant.GenerateDefaultToken = false
+			t.Cleanup(func() {
+				common.RegisterEnabled, common.PasswordRegisterEnabled = previous[0], previous[1]
+				common.EmailVerificationEnabled, constant.GenerateDefaultToken = previous[2], previous[3]
+			})
+
+			payload := map[string]string{"username": "newbuyer", "password": "a-long-password-123"}
+			if test.emailVerification {
+				payload["email"] = "newbuyer@example.com"
+				payload["verification_code"] = "123456"
+				common.RegisterVerificationCodeWithKey("newbuyer@example.com", "123456", common.EmailVerificationPurpose)
+			}
+			body, err := common.Marshal(payload)
+			require.NoError(t, err)
+			router := gin.New()
+			router.POST("/api/user/register", Register)
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, httptest.NewRequest("POST", "/api/user/register", strings.NewReader(string(body))))
+
+			var result struct {
+				Success bool `json:"success"`
+				Data    *struct {
+					AccessToken string `json:"access_token"`
+					Session     struct {
+						LoginMethod string `json:"login_method"`
+					} `json:"session"`
+				} `json:"data"`
+			}
+			require.NoError(t, common.Unmarshal(response.Body.Bytes(), &result))
+			require.True(t, result.Success, response.Body.String())
+
+			var created model.User
+			require.NoError(t, model.DB.Where("username = ?", "newbuyer").First(&created).Error)
+			count, err := model.CountActiveUserSessions(created.Id, time.Now().Unix())
+			require.NoError(t, err)
+			if test.expectSignedIn {
+				require.NotNil(t, result.Data)
+				assert.NotEmpty(t, result.Data.AccessToken)
+				assert.Equal(t, "register", result.Data.Session.LoginMethod)
+				assert.NotEmpty(t, response.Header().Values("Set-Cookie"))
+				assert.EqualValues(t, 1, count)
+			} else {
+				assert.Nil(t, result.Data)
+				assert.Empty(t, response.Header().Values("Set-Cookie"))
+				assert.EqualValues(t, 0, count)
+			}
 		})
 	}
 }

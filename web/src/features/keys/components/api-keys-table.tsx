@@ -34,6 +34,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -109,6 +110,7 @@ function ApiKeysMobileList({
   now: number
 }) {
   const { t } = useTranslation()
+  const { setOpen } = useApiKeys()
   const rows = table.getRowModel().rows
 
   if (isLoading) return <ApiKeysMobileSkeleton />
@@ -128,6 +130,15 @@ function ApiKeysMobileList({
               )}
             </EmptyDescription>
           </EmptyHeader>
+          {/* Keyly API: same guiding button as the desktop empty state */}
+          <EmptyContent>
+            <Button
+              className='rounded-full px-5'
+              onClick={() => setOpen('create')}
+            >
+              {t('Create API Key')}
+            </Button>
+          </EmptyContent>
         </Empty>
       </div>
     )

@@ -328,6 +328,19 @@ func Register(c *gin.Context) {
 		}
 	}
 
+	// Keyly API: sign the new account in right away, but only when registration
+	// needed no email proof. With email verification on, the response stays a
+	// plain success and the user signs in through the normal login flow.
+	// Session issuance reuses setupLogin, the same policy the password login
+	// handler applies (status / auth-version checks, any required second
+	// factor, audit log, refresh cookie), so no check is skipped. If the admin
+	// has turned password login off, the new user is not signed in either.
+	if !common.EmailVerificationEnabled && common.PasswordLoginEnabled {
+		c.Set("login_method", "register")
+		setupLogin(&insertedUser, nil, c)
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",

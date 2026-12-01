@@ -7844,6 +7844,7 @@
     "mobileNav.logs": "Logs",
     "mobileNav.docs": "Docs",
     "balanceAlert.suffix": "",
-    "wallet.redeem.notOpen": "Redeeming is not open yet. Once it opens you can redeem here; credited balance does not expire."
+    "wallet.redeem.notOpen": "Redeeming is not open yet. Once it opens you can redeem here; credited balance does not expire.",
+    "signup.signedIn": "Account created. You are signed in."
   }
 }

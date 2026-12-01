@@ -180,8 +180,17 @@ export function SignUpForm({
       })
 
       if (res?.success) {
-        toast.success(t('Account created! Please sign in'))
-        redirectToLogin()
+        // Keyly API: when the server signs the new account in (no email
+        // verification required) it returns the same bundle-or-challenge as
+        // login; otherwise it is a plain success and the user signs in.
+        if (res.data) {
+          if (await handleLoginResult(res.data)) {
+            toast.success(t('signup.signedIn'))
+          }
+        } else {
+          toast.success(t('Account created! Please sign in'))
+          redirectToLogin()
+        }
       } else {
         handleServerError(createServerError(res, t('Failed to create account')))
       }
