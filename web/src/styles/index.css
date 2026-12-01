@@ -780,3 +780,48 @@ For commercial licensing, please contact support@quantumnous.com
     color: var(--link);
   }
 }
+
+/* Keyly API admin console (direction B): only inside the admin shell, so the
+ * buyer console is untouched. Cards at 12px radius on the muted page, list
+ * empty states left-aligned at the top of the table card. Colors come from
+ * the theme tokens only. */
+.keyly-admin {
+  --radius: 0.75rem;
+}
+.keyly-admin [data-slot='admin-table-card'] [data-slot='empty'] {
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 3rem 1.5rem 3.5rem;
+  text-align: start;
+  border: 0;
+}
+.keyly-admin [data-slot='admin-table-card'] :has(> [data-slot='empty']) {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.keyly-admin [data-slot='admin-table-card'] [data-slot='empty-header'] {
+  align-items: flex-start;
+  max-width: 36rem;
+}
+.keyly-admin [data-slot='admin-table-card'] [data-slot='empty-icon'] {
+  display: none;
+}
+.keyly-admin [data-slot='admin-table-card'] [data-slot='empty-title'] {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.keyly-admin [data-slot='admin-table-card'] [data-slot='empty-content'] {
+  align-items: flex-start;
+}
+/* Admin pages sit on the muted page color; bordered panels that set no
+ * background of their own read as white cards. Base layer, so any explicit
+ * bg-* utility on a panel still wins. */
+@layer base {
+  .keyly-admin
+    [data-slot='sidebar-inset']
+    :is(.rounded-lg, .rounded-xl, .rounded-2xl).border {
+    background-color: var(--card);
+  }
+}

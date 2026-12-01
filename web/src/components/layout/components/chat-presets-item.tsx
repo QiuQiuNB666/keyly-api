@@ -18,9 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
 import { ExternalLink, Loader2, ChevronRight } from 'lucide-react'
-import { useMemo, useCallback, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { useCallback } from 'react'
 
 import {
   Collapsible,
@@ -41,14 +39,8 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { fetchActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
-import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
-import {
-  chatLinkRequiresApiKey,
-  resolveChatUrl,
-  type ChatPreset,
-} from '@/features/chat/lib/chat-links'
-import { handleServerError } from '@/lib/handle-server-error'
+import { useChatPresetLauncher } from '@/features/chat/hooks/use-chat-preset-launcher'
+import type { ChatPreset } from '@/features/chat/lib/chat-links'
 
 import { normalizeHref } from '../lib/url-utils'
 import type { NavChatPresets } from '../types'
@@ -119,7 +111,7 @@ function ChatMenuItem({
 /**
  * Dropdown menu item for a single chat preset
  */
-function DropdownPresetItem({
+export function DropdownPresetItem({
   preset,
   loading,
   onOpen,
@@ -159,68 +151,11 @@ function DropdownPresetItem({
  * Dynamic chat presets navigation item
  */
 export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
-  const { t } = useTranslation()
-  const { chatPresets, serverAddress } = useChatPresets()
   const { state, isMobile, setOpenMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
-  const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null)
-  const loadingPresetIdRef = useRef<string | null>(null)
-
-  const visiblePresets = useMemo(
-    () => chatPresets.filter((preset) => preset.type !== 'fluent'),
-    [chatPresets]
-  )
-
-  const handleOpenExternal = useCallback(
-    async (preset: ChatPreset) => {
-      if (preset.type === 'web') return
-
-      const needsKey = chatLinkRequiresApiKey(preset.url)
-      let activeKey: string | undefined
-
-      if (needsKey && loadingPresetIdRef.current) {
-        toast.info(t('Preparing your chat link, please try again in a moment.'))
-        return
-      }
-
-      if (needsKey) {
-        loadingPresetIdRef.current = preset.id
-        setLoadingPresetId(preset.id)
-        try {
-          activeKey = await fetchActiveChatKey()
-        } catch (error) {
-          const message =
-            error instanceof Error
-              ? error.message
-              : t(
-                  'Unable to prepare chat link. Please ensure you have an enabled API key.'
-                )
-          handleServerError(error, message)
-          return
-        } finally {
-          loadingPresetIdRef.current = null
-          setLoadingPresetId(null)
-        }
-      }
-
-      const url = resolveChatUrl({
-        template: preset.url,
-        apiKey: needsKey ? activeKey : undefined,
-        serverAddress,
-      })
-
-      if (!url) {
-        toast.error(t('Invalid chat link. Please contact the administrator.'))
-        return
-      }
-
-      if (typeof window === 'undefined') return
-
-      window.open(url, '_blank', 'noopener')
-      setOpenMobile(false)
-    },
-    [serverAddress, setOpenMobile, t]
-  )
+  const closeMobile = useCallback(() => setOpenMobile(false), [setOpenMobile])
+  const { visiblePresets, loadingPresetId, handleOpenExternal } =
+    useChatPresetLauncher(closeMobile)
 
   const normalizedHref = normalizeHref(href)
 

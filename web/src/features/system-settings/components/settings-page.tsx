@@ -22,9 +22,11 @@ import { useTranslation } from 'react-i18next'
 
 import { ErrorState } from '@/components/error-state'
 import { SectionPageLayout } from '@/components/layout'
+import { useAdminShell } from '@/components/layout/admin-shell-context'
 
 import { useSystemOptions, getOptionValue } from '../hooks/use-system-options'
 import type { SystemOption } from '../types'
+import { AdminSettingsNav } from './admin-settings-nav'
 import { SettingsPageProvider } from './settings-page-context'
 
 type SettingsPageProps<
@@ -61,6 +63,7 @@ function SettingsPageFrame(props: SettingsPageFrameProps) {
     useState<HTMLDivElement | null>(null)
   const [titleStatusContainer, setTitleStatusContainer] =
     useState<HTMLSpanElement | null>(null)
+  const admin = useAdminShell()
 
   return (
     <SettingsPageProvider
@@ -84,9 +87,22 @@ function SettingsPageFrame(props: SettingsPageFrameProps) {
           />
         </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
-          <div className='flex h-full min-h-0 w-full flex-col gap-4'>
-            {props.children}
-          </div>
+          {admin ? (
+            // Keyly API admin (direction B): section accordion on the left,
+            // the section's form in one white card on the right.
+            <div className='grid min-h-0 gap-2 lg:h-full lg:grid-cols-[280px_minmax(0,1fr)]'>
+              <AdminSettingsNav />
+              <div className='bg-card min-h-0 rounded-xl border p-4 sm:p-6 lg:overflow-y-auto'>
+                <div className='flex w-full flex-col gap-4'>
+                  {props.children}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className='flex h-full min-h-0 w-full flex-col gap-4'>
+              {props.children}
+            </div>
+          )}
         </SectionPageLayout.Content>
       </SectionPageLayout>
     </SettingsPageProvider>

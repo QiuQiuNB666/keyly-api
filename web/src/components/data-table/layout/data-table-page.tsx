@@ -41,6 +41,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import * as React from 'react'
 
+import { useAdminShell } from '@/components/layout/admin-shell-context'
 import { PageFooterPortal } from '@/components/layout/components/page-footer'
 import { useMediaQuery } from '@/hooks'
 import { cn } from '@/lib/utils'
@@ -335,10 +336,75 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
     <DataTableViewModeToggle value={viewMode} onChange={setViewMode} />
   ) : undefined
 
+  const admin = useAdminShell()
+  // Keyly API admin (direction B): toolbar, table and pagination share one
+  // white card; the table drops its own frame so the card edge is the frame.
+  const tableProps = admin
+    ? {
+        ...props,
+        tableClassName: cn('rounded-none border-0', props.tableClassName),
+      }
+    : props
   const toolbarNode = renderToolbar(props, viewToggle)
-  const mobileNode = renderMobile(props, showMobile, cardViewActive, viewMode)
-  const desktopNode = renderDesktop(props, showMobile, cardViewActive, viewMode)
-  const paginationNode = renderPagination(props)
+  const mobileNode = renderMobile(
+    tableProps,
+    showMobile,
+    cardViewActive,
+    viewMode
+  )
+  const desktopNode = renderDesktop(
+    tableProps,
+    showMobile,
+    cardViewActive,
+    viewMode
+  )
+  const paginationNode = admin ? null : renderPagination(props)
+
+  if (admin) {
+    return (
+      <>
+        <div
+          data-slot='admin-table-card'
+          className={cn(
+            'bg-card flex flex-col overflow-hidden rounded-xl border',
+            props.fixedHeight !== false && 'h-full min-h-0',
+            props.className
+          )}
+        >
+          {toolbarNode && (
+            <div className='shrink-0 border-b px-3 py-3 sm:px-4'>
+              {toolbarNode}
+            </div>
+          )}
+          {mobileNode && (
+            <div className='flex min-h-0 flex-1 flex-col p-3'>{mobileNode}</div>
+          )}
+          {desktopNode &&
+            (cardViewActive && viewMode === DATA_TABLE_VIEW_MODES.CARD ? (
+              <div className='flex min-h-0 flex-1 flex-col p-3 sm:p-4'>
+                {desktopNode}
+              </div>
+            ) : (
+              desktopNode
+            ))}
+          {props.afterTable && (
+            <div className='shrink-0 border-t px-3 py-3 empty:hidden sm:px-4'>
+              {props.afterTable}
+            </div>
+          )}
+          {props.showPagination !== false && (
+            <div className='shrink-0 border-t px-3 py-2.5 sm:px-4'>
+              <DataTablePagination
+                table={props.table}
+                compact={props.compactPagination}
+              />
+            </div>
+          )}
+        </div>
+        {(!showMobile || props.showMobileBulkActions) && props.bulkActions}
+      </>
+    )
+  }
 
   return (
     <>

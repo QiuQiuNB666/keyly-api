@@ -27,6 +27,8 @@ import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { AdminShellContext } from '../admin-shell-context'
+import { AdminShellHeader } from './admin-shell-header'
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
 import { BalanceAlertBanner } from './balance-alert-banner'
@@ -42,6 +44,32 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const isBuyer = useAuthStore((s) => (s.auth.user?.role ?? 0) < ROLE.ADMIN)
   // Unmount pages on sign-out, otherwise their queries refetch and toast "Session expired!" / "invalid access token"
   if (!signedIn) return null
+
+  // Keyly API: admins get the direction-B console (status bar + text nav,
+  // no sidebar). SidebarProvider stays mounted so shared components that read
+  // sidebar context keep working.
+  if (!isBuyer) {
+    return (
+      <AdminShellContext.Provider value>
+        <LayoutProvider>
+          <SearchProvider>
+            <SidebarProvider
+              defaultOpen={false}
+              className='keyly-admin bg-muted h-svh min-h-0 flex-col'
+            >
+              <SkipToMain />
+              <AdminShellHeader />
+              <SidebarInset className='bg-muted @container/content min-h-0 flex-1 overflow-hidden'>
+                <BalanceAlertBanner />
+                {props.children ?? <AnimatedOutlet />}
+              </SidebarInset>
+            </SidebarProvider>
+            <CommandMenu />
+          </SearchProvider>
+        </LayoutProvider>
+      </AdminShellContext.Provider>
+    )
+  }
 
   return (
     <LayoutProvider>
