@@ -351,9 +351,13 @@ async function renderKeysPage(status = 1, overrides: Partial<ApiKey> = {}) {
 
 it('combines creation and last use while keeping expiry, models and IP restrictions separate', async () => {
   await renderKeysPage()
-  for (const name of ['Name', 'API Key', 'Group', 'Models', 'IP Restriction']) {
+  for (const name of ['Name', 'API Key', 'Group', 'Models']) {
     expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
   }
+  // Keyly API: IP restriction starts hidden (still in the View menu).
+  expect(
+    screen.queryByRole('columnheader', { name: 'IP Restriction' })
+  ).not.toBeInTheDocument()
   expect(screen.getByRole('columnheader', { name: 'Time' })).toBeInTheDocument()
   expect(
     screen.getByRole('columnheader', { name: 'Expires' })
