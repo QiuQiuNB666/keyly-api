@@ -227,6 +227,8 @@ function ApiKeysMobileList({
   )
 }
 
+const KEYS_INITIAL_VISIBILITY = { allow_ips: false }
+
 export function ApiKeysTable() {
   const { t } = useTranslation()
   const { refreshTrigger, setOpen } = useApiKeys()
@@ -322,6 +324,8 @@ export function ApiKeysTable() {
     enableRowSelection: true,
     columnFilters,
     columnVisibilityStorageKey: API_KEYS_COLUMN_VISIBILITY_STORAGE_KEY,
+    // Keyly API: IP restriction starts hidden (still in the "View" menu).
+    initialColumnVisibility: KEYS_INITIAL_VISIBILITY,
     globalFilter,
     pagination,
     globalFilterFn: () => true,

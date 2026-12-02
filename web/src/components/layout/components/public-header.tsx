@@ -102,6 +102,12 @@ export function PublicHeader(props: PublicHeaderProps) {
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
+  // Keyly API: on sign-in/up pages the pill would lead to the same place as
+  // the sign-in link next to it.
+  const onAuthPage =
+    /^\/(sign-in|sign-up|register|forgot-password|reset|user\/reset|otp)\b/.test(
+      pathname
+    )
 
   const user = auth.user
   const isAuthenticated = !!user
@@ -274,7 +280,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             type='button'
             variant='ghost'
             size='icon'
-            className='size-9 rounded-full min-[821px]:hidden'
+            className='size-9 rounded-full min-[901px]:hidden'
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={t('Toggle navigation menu')}
             aria-expanded={mobileOpen}
@@ -300,7 +306,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               />
             </div>
           </Button>
-          {showAuthButtons && (
+          {showAuthButtons && !onAuthPage && (
             <div className='hd-navcta' data-testid='nav-cta'>
               <Link
                 to='/dashboard'
@@ -319,7 +325,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       {/* Mobile full-screen overlay */}
       <div
         className={cn(
-          'hd-mobile-menu bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] min-[821px]:pointer-events-none min-[821px]:hidden',
+          'hd-mobile-menu bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] min-[901px]:pointer-events-none min-[901px]:hidden',
           isSimplifiedChinese && 'hd-cjk',
           mobileOpen
             ? 'pointer-events-auto opacity-100'

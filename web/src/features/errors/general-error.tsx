@@ -21,6 +21,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { reloadOnceForChunkError } from '@/lib/chunk-reload'
 import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -53,25 +54,8 @@ export function GeneralError({
     (s) => (s.auth.user?.role ?? 0) >= ROLE.ADMIN
   )
   useEffect(() => {
-    if (
-      !(error instanceof Error) ||
-      (error.name !== 'ChunkLoadError' &&
-        !/^Loading (CSS )?chunk .+ failed\./.test(error.message))
-    ) {
-      return
-    }
-
     // Recover only when the failed route is displayed, never on intent preload.
-    // Keep the marker across reloads so a persistent failure shows this page.
-    try {
-      const key = `tanstack_router_reload:${error.message}`
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key, '1')
-    } catch {
-      // Without a persistent marker, reloading could loop indefinitely.
-      return
-    }
-    window.location.reload()
+    reloadOnceForChunkError(error)
   }, [error])
 
   const status = getHttpStatus(error)

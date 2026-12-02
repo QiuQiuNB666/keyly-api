@@ -58,7 +58,7 @@ export function FeatureWall() {
         </div>
       </div>
       <div className='hd-cell hd-fade-up [--d:1.46s]'>
-        <div className='hd-mark text-[11px] font-medium tracking-[.32em]'>
+        <div className='hd-mark text-[13px] font-medium tracking-[.08em]'>
           <svg viewBox='0 0 24 20' aria-hidden='true'>
             <path
               d='M18.5 10a6.5 6.5 0 1 1-1.9-4.6M17 1.6v4.2h-4.2'
@@ -105,7 +105,7 @@ export function FeatureWall() {
         </div>
       </div>
       <div className='hd-cell hd-fade-up [--d:1.63s]'>
-        <div className='hd-mark text-[11px] tracking-[.24em]'>
+        <div className='hd-mark text-[13px] tracking-[.06em]'>
           <svg viewBox='0 0 26 20' aria-hidden='true'>
             <path
               d='M1 9h6v2H1zM7 5h7a5 5 0 0 1 0 10H7zM19 7h6v2h-6zM19 11h6v2h-6z'

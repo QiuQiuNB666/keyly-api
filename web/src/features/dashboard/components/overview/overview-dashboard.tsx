@@ -60,9 +60,12 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { getUptimeStatus } from '../../api'
 import {
+  useAnnouncements,
   useApiInfo,
   useDashboardContentVisibility,
+  useFAQ,
 } from '../../hooks/use-status-data'
 import { AdminOverview } from './admin-overview'
 import { AnnouncementsPanel } from './announcements-panel'
@@ -436,12 +439,9 @@ export function OverviewDashboard() {
   const setupGuideToggleRef = useRef<HTMLButtonElement>(null)
   const user = useAuthStore((state) => state.auth.user)
   const { items: apiInfoItems } = useApiInfo()
-  const {
-    apiInfo: showApiInfoPanel,
-    announcements: showAnnouncementsPanel,
-    faq: showFAQPanel,
-    uptimeKuma: showUptimePanel,
-  } = useDashboardContentVisibility()
+  const panelFlags = useDashboardContentVisibility()
+  const { items: announcementItems } = useAnnouncements()
+  const { items: faqItems } = useFAQ()
   const [manualSetupGuideExpanded, setManualSetupGuideExpanded] = useState<
     boolean | null
   >(() => getSavedSetupGuideExpanded(user?.id))
@@ -449,6 +449,28 @@ export function OverviewDashboard() {
   const requestCount = Number(user?.request_count ?? 0)
   const remainQuota = Number(user?.quota ?? 0)
   const isAdmin = Boolean(user?.role && user.role >= ROLE.ADMIN)
+  // Keyly API: buyers only see panels that have something in them (admins
+  // still see every enabled panel, empty or not).
+  const uptimeQuery = useQuery({
+    queryKey: ['dashboard', 'overview', 'uptime-has-data'],
+    queryFn: async () => (await getUptimeStatus())?.data?.length ?? 0,
+    enabled: !isAdmin && panelFlags.uptimeKuma,
+    staleTime: 5 * 60 * 1000,
+  })
+  const showApiInfoPanel =
+    panelFlags.apiInfo && (isAdmin || apiInfoItems.length > 0)
+  const showAnnouncementsPanel =
+    panelFlags.announcements && (isAdmin || announcementItems.length > 0)
+  const showFAQPanel = panelFlags.faq && (isAdmin || faqItems.length > 0)
+  const showUptimePanel =
+    panelFlags.uptimeKuma && (isAdmin || (uptimeQuery.data ?? 0) > 0)
+  const leftPanelCount = [
+    showApiInfoPanel,
+    showAnnouncementsPanel,
+    showFAQPanel,
+  ].filter(Boolean).length
+  // Last panel spans both columns when buyers have an odd number of them.
+  const lastLeftWide = !isAdmin && leftPanelCount % 2 === 1
   const adminShell = useAdminShell()
 
   const apiKeysQuery = useQuery({
@@ -556,12 +578,14 @@ export function OverviewDashboard() {
       },
       {
         label: t('Model selected'),
-        value: modelsQuery.data?.[0] ?? t('Loading'),
+        value:
+          modelsQuery.data?.[0] ??
+          (modelsQuery.isLoading ? t('Loading') : t('No models available')),
         icon: Timer,
         tone: 'chart-4',
       },
     ],
-    [apiInfoItems.length, modelsQuery.data, preferredKey, t]
+    [apiInfoItems.length, modelsQuery.data, modelsQuery.isLoading, preferredKey, t]
   )
 
   const requestExample = useMemo<RequestExample>(() => {
@@ -791,17 +815,30 @@ export function OverviewDashboard() {
                     </CardStaggerItem>
                   )}
                   {showApiInfoPanel && (
-                    <CardStaggerItem>
+                    <CardStaggerItem
+                      className={cn(
+                        lastLeftWide &&
+                          !showAnnouncementsPanel &&
+                          !showFAQPanel &&
+                          'lg:col-span-2'
+                      )}
+                    >
                       <ApiInfoPanel />
                     </CardStaggerItem>
                   )}
                   {showAnnouncementsPanel && (
-                    <CardStaggerItem>
+                    <CardStaggerItem
+                      className={cn(
+                        lastLeftWide && !showFAQPanel && 'lg:col-span-2'
+                      )}
+                    >
                       <AnnouncementsPanel />
                     </CardStaggerItem>
                   )}
                   {showFAQPanel && (
-                    <CardStaggerItem>
+                    <CardStaggerItem
+                      className={cn(lastLeftWide && 'lg:col-span-2')}
+                    >
                       <FAQPanel />
                     </CardStaggerItem>
                   )}

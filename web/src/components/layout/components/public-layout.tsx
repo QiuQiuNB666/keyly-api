@@ -41,7 +41,9 @@ type PublicLayoutProps = {
 
 export function PublicLayout(props: PublicLayoutProps) {
   return (
-    <div className='bg-background text-foreground relative min-h-svh overflow-x-clip'>
+    // Keyly API: a full-height column so the footer sits at the bottom of
+    // short pages.
+    <div className='bg-background text-foreground relative flex min-h-svh flex-col overflow-x-clip'>
       <PublicHeader
         navContent={props.navContent}
         navLinks={props.navLinks}
@@ -54,7 +56,7 @@ export function PublicLayout(props: PublicLayoutProps) {
       />
 
       {props.glow && <HaldenGlow />}
-      <div className={props.glow ? 'relative' : undefined}>
+      <div className={props.glow ? 'relative flex-1' : 'flex-1'}>
         {props.showMainContainer !== false ? (
           <main className='container px-4 py-6 pt-20 md:px-4'>
             {props.children}

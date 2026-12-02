@@ -33,6 +33,7 @@ import {
   smoothstep,
 } from '@/lib/halden'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth-store'
 import { useHaldenNavStore } from '@/stores/halden-nav-store'
 
 import consoleOverview from '../../assets/console-overview.webp'
@@ -42,12 +43,16 @@ import { RevealText, type RevealSegment } from './reveal-text'
 const INTRO_SECONDS = 1.25
 
 /** Latin lines need a space where the line break disappears on phones. */
+// Each line is split into comma-ended clauses so phones break only after a
+// comma (styles: .hd-clause).
 const joinLines = (lines: string[]): RevealSegment[] =>
   lines.flatMap((line, i) => {
-    if (i === 0) return [{ text: line }]
-    const prev = lines[i - 1]
-    const cjkEnd = /[⺀-鿿　-〿＀-￯]$/.test(prev)
-    return [{ br: true }, { text: cjkEnd ? line : ` ${line}` }]
+    const cjkEnd = i > 0 && /[⺀-鿿　-〿＀-￯]$/.test(lines[i - 1])
+    const text = i === 0 || cjkEnd ? line : ` ${line}`
+    const clauses: RevealSegment[] = (
+      text.match(/[^，,]+[，,]?\s*/g) ?? [text]
+    ).map((clause) => ({ text: clause, clause: true }))
+    return i === 0 ? clauses : [{ br: true }, ...clauses]
   })
 
 /**
@@ -60,6 +65,7 @@ const joinLines = (lines: string[]): RevealSegment[] =>
 export function HaldenHome() {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || i18n.language
+  const signedIn = useAuthStore((state) => !!state.auth.user)
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const h1Ref = useRef<HTMLHeadingElement>(null)
@@ -213,13 +219,13 @@ export function HaldenHome() {
             />
           </h1>
           <p className='hd-trust hd-fade-up [--d:1.15s]'>
-            {t('home.halden.trust')}
+            {t(signedIn ? 'home.halden.trustSignedIn' : 'home.halden.trust')}
           </p>
           <Link
-            to='/sign-up'
+            to={signedIn ? '/dashboard' : '/sign-up'}
             className='hd-btn hd-lg hd-fade-up [--d:1.3s]'
           >
-            {t('Sign up free')}
+            {t(signedIn ? 'Go to console' : 'Sign up free')}
             <HaldenDot />
           </Link>
           <FeatureWall />

@@ -76,6 +76,8 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
   const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const justNowLabel = t('Just now')
+  // Keyly API: tighter widths so 1440–1512 px screens need no sideways scroll
+  // (IP restriction starts hidden; see api-keys-table.tsx).
   return useMemo<ColumnDef<ApiKey>[]>(
     () => [
       {
@@ -109,7 +111,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         cell: ({ row }) => (
           <span className='font-medium'>{row.getValue('name')}</span>
         ),
-        size: 180,
+        size: 130,
         meta: { mobileTitle: true },
       },
       {
@@ -129,7 +131,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
           )
         },
         filterFn: (row, id, value) => value.includes(String(row.getValue(id))),
-        size: 120,
+        size: 90,
         meta: { mobileBadge: true },
       },
       {
@@ -138,15 +140,15 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('API Key'),
         cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
         enableSorting: false,
-        size: 260,
+        size: 210,
       },
       {
         id: 'quota',
         accessorKey: 'remain_quota',
         header: `${t('Quota')} (${quotaUnit})`,
         cell: ({ row }) => <ApiKeyQuotaCell apiKey={row.original} now={now} />,
-        size: 260,
-        minSize: 260,
+        size: 160,
+        minSize: 160,
       },
       {
         accessorKey: 'group',
@@ -163,7 +165,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 220,
+        size: 150,
         meta: { mobileHidden: true },
       },
       {
@@ -172,7 +174,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('Models'),
         cell: ({ row }) => <ModelLimitsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 160,
+        size: 90,
         meta: { mobileHidden: true },
       },
       {
@@ -191,7 +193,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         cell: ({ row }) => (
           <ApiKeyActivityCell apiKey={row.original} now={now} />
         ),
-        size: 220,
+        size: 130,
         meta: { mobileHidden: true },
       },
       {
@@ -223,7 +225,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 180,
+        size: 100,
         meta: { mobileHidden: true },
       },
       {

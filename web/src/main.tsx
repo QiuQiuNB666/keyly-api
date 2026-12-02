@@ -22,6 +22,7 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
 import { installBuildMetadata } from '@/lib/build-metadata'
+import { reloadOnceForChunkError } from '@/lib/chunk-reload'
 import { applyFaviconToDom } from '@/lib/dom-utils'
 import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
@@ -61,6 +62,12 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+// Keyly API: chunks that fail outside a route (lazy dialogs, locales…)
+// get the same one-time reload as the route error page.
+window.addEventListener('unhandledrejection', (event) => {
+  if (reloadOnceForChunkError(event.reason)) event.preventDefault()
+})
 
 // Render the app
 const rootElement = document.querySelector<HTMLElement>('#root')

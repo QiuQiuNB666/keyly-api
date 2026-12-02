@@ -78,7 +78,7 @@ const overview: DocPage = {
       </DocP>
       <Note>
         本站不是任何模型厂商的官方服务，也不代表任何厂商。能用哪些模型、价格多少，
-        {MODEL_NOTE}和「模型广场」。
+        以控制台的模型列表和「模型广场」为准。
       </Note>
 
       <DocH2 id='flow'>怎么用</DocH2>

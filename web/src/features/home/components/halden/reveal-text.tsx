@@ -20,7 +20,9 @@ import type { ReactNode } from 'react'
 
 import { splitRevealText } from '@/lib/halden'
 
-export type RevealSegment = { text: string; hl?: boolean } | { br: true }
+export type RevealSegment =
+  | { text: string; hl?: boolean; clause?: boolean }
+  | { br: true }
 
 type RevealTextProps = {
   segments: RevealSegment[]
@@ -40,15 +42,18 @@ export function RevealText(props: RevealTextProps) {
       continue
     }
     const hl = segment.hl ? '1' : '0'
+    // Keyly API: a clause is wrapped so phones can keep it on one line.
+    const start = offset
+    const inner: ReactNode[] = segment.clause ? [] : nodes
     for (const token of splitRevealText(segment.text)) {
       const at = offset
       if (token.kind === 'space') {
-        nodes.push(' ')
+        inner.push(' ')
         offset += 1
         continue
       }
       if (token.kind === 'cjk') {
-        nodes.push(
+        inner.push(
           <span key={at} className='hd-ch' data-hl={hl}>
             {token.char}
           </span>
@@ -56,7 +61,7 @@ export function RevealText(props: RevealTextProps) {
         offset += 1
         continue
       }
-      nodes.push(
+      inner.push(
         <span key={at} className='hd-word'>
           {token.chars.map((char, c) => (
             <span key={`${at + c}${char}`} className='hd-ch' data-hl={hl}>
@@ -66,6 +71,13 @@ export function RevealText(props: RevealTextProps) {
         </span>
       )
       offset += token.chars.length
+    }
+    if (segment.clause) {
+      nodes.push(
+        <span key={`c-${start}`} className='hd-clause'>
+          {inner}
+        </span>
+      )
     }
   }
   return nodes

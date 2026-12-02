@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { FileWarning } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -68,24 +67,19 @@ export function LegalDocument({
     )
   }
 
+  // Keyly API: buyer-facing empty state, headed like /about (the backend's
+  // "administrator has not configured…" message is for admins).
   if (!success || !hasContent) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
-            <CardHeader className='flex flex-row items-center gap-4'>
-              <div className='bg-muted rounded-lg p-2'>
-                <FileWarning className='text-muted-foreground h-5 w-5' />
-              </div>
-              <div className='space-y-1'>
-                <CardTitle className='text-lg font-semibold'>{title}</CardTitle>
-                <p className='text-muted-foreground text-sm'>
-                  {data?.message || emptyMessage}
-                </p>
-              </div>
-            </CardHeader>
-          </Card>
-        </div>
+      <PublicLayout showMainContainer={false} glow>
+        <section className='mx-auto w-full max-w-3xl px-4 pt-28 pb-20 md:px-8'>
+          <h1 className='keyly-up text-foreground text-4xl leading-[1.12] font-light tracking-[-0.03em] md:text-5xl'>
+            {title}
+          </h1>
+          <p className='keyly-up text-muted-foreground mt-8 text-base [animation-delay:120ms]'>
+            {emptyMessage}
+          </p>
+        </section>
       </PublicLayout>
     )
   }

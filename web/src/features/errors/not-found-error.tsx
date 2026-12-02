@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { PublicLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 
 export function NotFoundError() {
@@ -26,8 +27,9 @@ export function NotFoundError() {
   const navigate = useNavigate()
   const { history } = useRouter()
   return (
-    <div className='h-svh'>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
+    // Keyly API: same header, glow and footer as the other public pages.
+    <PublicLayout showMainContainer={false} glow>
+      <div className='flex min-h-[80svh] w-full flex-col items-center justify-center gap-2 px-4 pt-24'>
         <h1 className='text-foreground text-[7rem] leading-tight font-extralight tracking-[-0.04em]'>
           404
         </h1>
@@ -47,6 +49,6 @@ export function NotFoundError() {
           </Button>
         </div>
       </div>
-    </div>
+    </PublicLayout>
   )
 }
