@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
  * The Halden 4×2 "logo wall", holding eight real access methods and features
  * instead of partner marks. Each cell keeps the original cell's type styling
  * and icon size/stroke (styles: .hd-logos / .hd-mark in styles/halden.css);
- * on phones only the icons remain, except the two text-only cells.
+ * on phones the label sits under the icon.
  */
 export function FeatureWall() {
   const { t } = useTranslation()
