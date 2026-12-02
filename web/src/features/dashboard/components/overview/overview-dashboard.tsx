@@ -449,6 +449,9 @@ export function OverviewDashboard() {
   const requestCount = Number(user?.request_count ?? 0)
   const remainQuota = Number(user?.quota ?? 0)
   const isAdmin = Boolean(user?.role && user.role >= ROLE.ADMIN)
+  // Keyly API: buyers get their own wording (keys with a `_buyer` suffix);
+  // admins keep the original copy.
+  const buyerCopy = isAdmin ? undefined : 'buyer'
   // Keyly API: buyers only see panels that have something in them (admins
   // still see every enabled panel, empty or not).
   const uptimeQuery = useQuery({
@@ -548,13 +551,15 @@ export function OverviewDashboard() {
         icon: FileText,
       },
       {
-        title: t('Pricing'),
-        description: t('Review model rates before scaling traffic'),
+        title: t('Pricing', { context: buyerCopy }),
+        description: t('Review model rates before scaling traffic', {
+          context: buyerCopy,
+        }),
         to: '/pricing',
         icon: BookOpen,
       },
     ],
-    [t]
+    [buyerCopy, t]
   )
 
   const visibleQuickActions = useMemo(
@@ -585,7 +590,13 @@ export function OverviewDashboard() {
         tone: 'chart-4',
       },
     ],
-    [apiInfoItems.length, modelsQuery.data, modelsQuery.isLoading, preferredKey, t]
+    [
+      apiInfoItems.length,
+      modelsQuery.data,
+      modelsQuery.isLoading,
+      preferredKey,
+      t,
+    ]
   )
 
   const requestExample = useMemo<RequestExample>(() => {
@@ -665,11 +676,14 @@ export function OverviewDashboard() {
                               {t('Get started')}
                             </div>
                             <h3 className='text-lg font-medium tracking-tight sm:text-xl'>
-                              {t('Build on your API gateway in minutes')}
+                              {t('Build on your API gateway in minutes', {
+                                context: buyerCopy,
+                              })}
                             </h3>
                             <p className='text-muted-foreground max-w-xl text-sm leading-relaxed'>
                               {t(
-                                'A focused home for keys, balance, routing, and service health.'
+                                'A focused home for keys, balance, routing, and service health.',
+                                { context: buyerCopy }
                               )}
                             </p>
                           </div>
@@ -715,10 +729,10 @@ export function OverviewDashboard() {
                   <div className='flex h-full flex-col gap-4'>
                     <div className='flex flex-col gap-1'>
                       <div className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
-                        {t('Recommended actions')}
+                        {t('Recommended actions', { context: buyerCopy })}
                       </div>
                       <h3 className='text-base font-medium tracking-tight'>
-                        {t('Keep the platform ready')}
+                        {t('Keep the platform ready', { context: buyerCopy })}
                       </h3>
                     </div>
                     <div className='grid gap-2'>

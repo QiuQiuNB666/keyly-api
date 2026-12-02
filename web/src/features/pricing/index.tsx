@@ -16,11 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Link } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
+import { Button } from '@/components/ui/button'
 
 import {
   LoadingSkeleton,
@@ -148,6 +150,10 @@ export function Pricing() {
     )
   }
 
+  // Keyly API: no models on the site at all (not a filter result) gets its
+  // own empty state instead of the filters and a "no match" message.
+  const noModels = !models?.length
+
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
@@ -167,61 +173,36 @@ export function Pricing() {
             <h1 className='text-foreground text-4xl leading-[1.12] font-light tracking-[-0.03em] md:text-6xl'>
               {t('Model Square')}
             </h1>
-            <p className='text-muted-foreground mt-6 text-sm'>
-              {t('This site currently has {{count}} models enabled', {
-                count: models?.length || 0,
-              })}
-            </p>
+            {!noModels && (
+              <p className='text-muted-foreground mt-6 text-sm'>
+                {t('This site currently has {{count}} models enabled', {
+                  count: models?.length || 0,
+                })}
+              </p>
+            )}
             <p className='text-foreground/80 mt-4 max-w-2xl text-lg font-light tracking-[-0.01em]'>
               {t(
                 'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
               )}
             </p>
-            <SearchBar
-              value={searchInput}
-              onChange={setSearchInput}
-              onClear={clearSearch}
-              placeholder={t(
-                'Search model name, provider, endpoint, or tag...'
-              )}
-              className='mt-8 w-full max-w-2xl'
-            />
+            {!noModels && (
+              <SearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onClear={clearSearch}
+                placeholder={t(
+                  'Search model name, provider, endpoint, or tag...'
+                )}
+                className='mt-8 w-full max-w-2xl'
+              />
+            )}
           </header>
 
-          <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
-            <PricingSidebar
-              quotaTypeFilter={quotaTypeFilter}
-              endpointTypeFilter={endpointTypeFilter}
-              vendorFilter={vendorFilter}
-              groupFilter={groupFilter}
-              tagFilter={tagFilter}
-              onQuotaTypeChange={setQuotaTypeFilter}
-              onEndpointTypeChange={setEndpointTypeFilter}
-              onVendorChange={setVendorFilter}
-              onGroupChange={setGroupFilter}
-              onTagChange={setTagFilter}
-              vendors={vendors || []}
-              groups={availableGroups}
-              groupRatios={groupRatio}
-              tags={availableTags}
-              models={models || []}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={clearFilters}
-              className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
-            />
-
-            <main className='min-w-0 space-y-4'>
-              <PricingToolbar
-                filteredCount={filteredModels.length}
-                totalCount={models?.length}
-                sortBy={sortBy}
-                onSortChange={setSortBy}
-                tokenUnit={tokenUnit}
-                onTokenUnitChange={setTokenUnit}
-                showRechargePrice={showRechargePrice}
-                onRechargePriceChange={setShowRechargePrice}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
+          {noModels ? (
+            <NoModelsYet />
+          ) : (
+            <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
+              <PricingSidebar
                 quotaTypeFilter={quotaTypeFilter}
                 endpointTypeFilter={endpointTypeFilter}
                 vendorFilter={vendorFilter}
@@ -238,13 +219,46 @@ export function Pricing() {
                 tags={availableTags}
                 models={models || []}
                 hasActiveFilters={hasActiveFilters}
-                activeFilterCount={activeFilterCount}
                 onClearFilters={clearFilters}
+                className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
               />
 
-              {renderPricingContent()}
-            </main>
-          </div>
+              <main className='min-w-0 space-y-4'>
+                <PricingToolbar
+                  filteredCount={filteredModels.length}
+                  totalCount={models?.length}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                  tokenUnit={tokenUnit}
+                  onTokenUnitChange={setTokenUnit}
+                  showRechargePrice={showRechargePrice}
+                  onRechargePriceChange={setShowRechargePrice}
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                  quotaTypeFilter={quotaTypeFilter}
+                  endpointTypeFilter={endpointTypeFilter}
+                  vendorFilter={vendorFilter}
+                  groupFilter={groupFilter}
+                  tagFilter={tagFilter}
+                  onQuotaTypeChange={setQuotaTypeFilter}
+                  onEndpointTypeChange={setEndpointTypeFilter}
+                  onVendorChange={setVendorFilter}
+                  onGroupChange={setGroupFilter}
+                  onTagChange={setTagFilter}
+                  vendors={vendors || []}
+                  groups={availableGroups}
+                  groupRatios={groupRatio}
+                  tags={availableTags}
+                  models={models || []}
+                  hasActiveFilters={hasActiveFilters}
+                  activeFilterCount={activeFilterCount}
+                  onClearFilters={clearFilters}
+                />
+
+                {renderPricingContent()}
+              </main>
+            </div>
+          )}
 
           {selectedModel && (
             <ModelDetailsDrawer
@@ -271,5 +285,29 @@ export function Pricing() {
         </PageTransition>
       </div>
     </PublicLayout>
+  )
+}
+
+function NoModelsYet() {
+  const { t } = useTranslation()
+  return (
+    <div className='keyly-up flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center [animation-delay:120ms]'>
+      <h2 className='text-foreground text-lg font-medium'>
+        {t('No models listed yet')}
+      </h2>
+      <p className='text-muted-foreground mt-2 max-w-sm text-sm'>
+        {t(
+          'Once this site connects channels, the available models and prices will be listed here.'
+        )}
+      </p>
+      <Button
+        variant='outline'
+        size='sm'
+        className='mt-6'
+        render={<Link to='/docs' />}
+      >
+        {t('Read the integration docs')}
+      </Button>
+    </div>
   )
 }

@@ -34,10 +34,10 @@ export function SignUp() {
       <div className='w-full space-y-8'>
         <div className='space-y-2'>
           <h2 className='text-foreground text-left text-4xl font-light tracking-[-0.03em]'>
-            {t('Create an account')}
+            {t('Sign up')}
           </h2>
           <p className='text-muted-foreground text-left text-sm sm:text-base'>
-            {t('Already have an account?')}{' '}
+            {t('Already have an account?', { context: 'signup' })}{' '}
             <Link
               to='/sign-in'
               className='font-medium text-[var(--link)] underline-offset-4 hover:underline'

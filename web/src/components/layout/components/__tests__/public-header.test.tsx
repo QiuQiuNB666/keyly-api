@@ -58,21 +58,22 @@ async function renderHeader(revealCta: boolean) {
 test('on the home page the call-to-action pill stays hidden until the statement pops it', async () => {
   const header = await renderHeader(true)
   expect(header).not.toHaveClass('on')
-  expect(screen.queryByRole('link', { name: 'Go to console' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Sign up free' })).toBeNull()
 
   act(() => useHaldenNavStore.getState().setCtaOn(true))
 
   expect(header).toHaveClass('on')
-  expect(screen.getByRole('link', { name: 'Go to console' })).toHaveAttribute(
+  // Signed out: the pill matches the hero button.
+  expect(screen.getByRole('link', { name: 'Sign up free' })).toHaveAttribute(
     'href',
-    '/dashboard'
+    '/sign-up'
   )
 })
 
 test('on other pages the call-to-action pill is shown from the start', async () => {
   const header = await renderHeader(false)
   expect(header).toHaveClass('on')
-  expect(screen.getByRole('link', { name: 'Go to console' })).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Sign up free' })).toBeVisible()
 })
 
 test('the redeem-code links (navbar and phone menu) open Keyly in a new tab', async () => {

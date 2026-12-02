@@ -191,15 +191,17 @@ For commercial licensing, please contact support@quantumnous.com
       width 0.65s var(--hd-ease) 0.22s,
       margin 0.35s var(--hd-ease);
   }
+  /* Keyly API: the pill is as wide as its label (--hd-cta-w is measured in
+   * public-header.tsx); 142px was the fixed width for the original label. */
   .hd-navcta .hd-btn {
-    width: 142px;
+    width: max-content;
   }
   .hd-navcta .hd-btn > .hd-lbl {
     opacity: 0;
     transition: opacity 0.4s 0.45s;
   }
   .hd-nav.on .hd-navcta {
-    width: 142px;
+    width: var(--hd-cta-w, 142px);
     margin-left: 16px;
     transform: scale(1);
   }
@@ -582,13 +584,17 @@ For commercial licensing, please contact support@quantumnous.com
     .hd-mark {
       flex-direction: column;
       gap: 6px;
-      padding: 0 2px;
+      padding: 0 8px;
       text-align: center;
       line-height: 1.3;
       word-break: keep-all;
       overflow-wrap: anywhere;
       font-size: 12px !important;
       letter-spacing: 0 !important;
+    }
+    .hd-mark.hd-box {
+      padding-left: 3px !important;
+      padding-right: 3px !important;
     }
     .hd-trust {
       top: 44vh;

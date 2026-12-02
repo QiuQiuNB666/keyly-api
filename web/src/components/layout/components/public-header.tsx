@@ -17,7 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -113,6 +120,17 @@ export function PublicHeader(props: PublicHeaderProps) {
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  // Keyly API: the pill says the same as the home page's hero button —
+  // sign up when signed out, the console when signed in.
+  const ctaTo = isAuthenticated ? '/dashboard' : '/sign-up'
+  const ctaLabel = t(isAuthenticated ? 'Go to console' : 'Sign up free')
+  const ctaRef = useRef<HTMLAnchorElement>(null)
+  const [ctaWidth, setCtaWidth] = useState<number>()
+  useLayoutEffect(() => {
+    const measure = () => setCtaWidth(ctaRef.current?.offsetWidth || undefined)
+    measure()
+    void document.fonts?.ready.then(measure)
+  }, [ctaLabel])
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -307,14 +325,23 @@ export function PublicHeader(props: PublicHeaderProps) {
             </div>
           </Button>
           {showAuthButtons && !onAuthPage && (
-            <div className='hd-navcta' data-testid='nav-cta'>
+            <div
+              className='hd-navcta'
+              data-testid='nav-cta'
+              style={
+                ctaWidth
+                  ? ({ '--hd-cta-w': `${ctaWidth}px` } as React.CSSProperties)
+                  : undefined
+              }
+            >
               <Link
-                to='/dashboard'
+                ref={ctaRef}
+                to={ctaTo}
                 className='hd-btn'
                 tabIndex={ctaOn ? undefined : -1}
                 aria-hidden={ctaOn ? undefined : true}
               >
-                <span className='hd-lbl'>{t('Go to console')}</span>
+                <span className='hd-lbl'>{ctaLabel}</span>
                 <HaldenDot />
               </Link>
             </div>

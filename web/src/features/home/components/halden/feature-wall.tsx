@@ -71,7 +71,7 @@ export function FeatureWall() {
         </div>
       </div>
       <div className='hd-cell hd-fade-up [--d:1.42s]'>
-        <div className='hd-mark rounded-[4px] border-2 border-current px-[7px] py-[2px] text-[16px] font-extrabold tracking-[-.02em]'>
+        <div className='hd-mark hd-box rounded-[4px] border-2 border-current px-[7px] py-[2px] text-[16px] font-extrabold tracking-[-.02em]'>
           <span className='inline'>{t('home.halden.wall.redeem')}</span>
         </div>
       </div>

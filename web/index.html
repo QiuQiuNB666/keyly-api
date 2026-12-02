@@ -31,11 +31,21 @@
         document.documentElement.classList.add(theme)
       })()
     </script>
+    <!-- Keyly API: a small spinner while the app script downloads; it fades
+         in after 300ms (no flash on fast loads) and hides once React has
+         rendered into #root. Pure CSS, no extra request. -->
+    <style>
+      #boot{position:fixed;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;border:2px solid rgba(2,132,199,.16);border-top-color:#0284c7;opacity:0;animation:boot-in .3s .3s forwards,boot-spin .8s linear infinite}
+      #root:not(:empty)~#boot{display:none}
+      @keyframes boot-in{to{opacity:1}}
+      @keyframes boot-spin{to{transform:rotate(1turn)}}
+    </style>
     <!--umami-->
     <!--Google Analytics-->
   </head>
 
   <body>
     <div id="root" translate="no" class="notranslate"></div>
+    <div id="boot" aria-hidden="true"></div>
   </body>
 </html>
