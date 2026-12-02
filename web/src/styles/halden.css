@@ -1,0 +1,578 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/* Keyly API · "Halden" visual language (MotionSites design `halden-port-hero`).
+ * Values are the design's own, colors mapped to the approved Keyly table
+ * (样张-融合/halden/说明.md). Used by the home page, the public pill navbar,
+ * the auth pages and the buyer console header. Never inside the admin shell. */
+
+/* KY Hei SC = Noto Sans SC (OFL, src/assets/fonts/OFL-NotoSansSC.txt) cut to
+ * the home hero + navbar strings and renamed. CSS 400/500/600 map to Noto
+ * instances 350/415/550 (matched to Inter Tight's typographic colour). Only
+ * used where every glyph is covered (.hd-cjk, Simplified Chinese). */
+@font-face {
+  font-family: 'KY Hei SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ky-hei-sc-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'KY Hei SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/ky-hei-sc-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'KY Hei SC';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/ky-hei-sc-600.woff2') format('woff2');
+}
+
+:root {
+  --hd-ink: #082f49;
+  --hd-accent: #3f7bb9;
+  --hd-dot: #7ec8f0;
+  --hd-panel: #082f49;
+  --hd-panel-line: rgba(255, 255, 255, 0.12);
+  --hd-gut: clamp(20px, 5.7vw, 82px);
+  --hd-ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --hd-font: 'Inter Tight', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+}
+
+@layer components {
+  .hd-root,
+  .hd-nav,
+  .hd-mobile-menu {
+    font-family: var(--hd-font);
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Simplified Chinese: the bundled subset covers every glyph in these blocks. */
+  .hd-cjk {
+    --hd-font: 'Inter Tight', 'KY Hei SC', 'PingFang SC', 'Hiragino Sans GB',
+      'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  }
+  .hd-root {
+    color: var(--hd-ink);
+  }
+
+  /* ---------- fixed atmosphere: bowl glow canvas ---------- */
+  .hd-atmo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #fff;
+  }
+  .hd-atmo canvas,
+  .hd-glow-static canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Static bowl (auth, pricing, docs): sits at the top of the page and scrolls away. */
+  .hd-glow-static {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100vh;
+    min-height: 640px;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* ---------- nav ---------- */
+  .hd-nav {
+    position: fixed;
+    z-index: 50;
+    top: 20px;
+    left: var(--hd-gut);
+    right: var(--hd-gut);
+    height: 60px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--hd-ink);
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 22px;
+    box-shadow:
+      0 1px 0 rgba(8, 47, 73, 0.04),
+      0 10px 30px -18px rgba(8, 47, 73, 0.25);
+    opacity: 0;
+    transform: translateY(-8px);
+    animation: hd-navin 0.9s var(--hd-ease) 0.15s forwards;
+  }
+  @keyframes hd-navin {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .hd-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    font-weight: 500;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .hd-brand-mark {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .hd-links {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 31px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .hd-links a {
+    opacity: 0.92;
+    transition: opacity 0.2s;
+  }
+  .hd-links a:hover {
+    opacity: 0.55;
+  }
+  .hd-links a[aria-current='page'] {
+    opacity: 1;
+  }
+  .hd-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+  }
+  .hd-login {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+  .hd-navcta {
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    border-radius: 999px;
+    margin-left: -42px;
+    transform: scale(0);
+    transform-origin: 100% 50%;
+    transition:
+      transform 0.35s var(--hd-ease),
+      width 0.65s var(--hd-ease) 0.22s,
+      margin 0.35s var(--hd-ease);
+  }
+  .hd-navcta .hd-btn {
+    width: 142px;
+  }
+  .hd-navcta .hd-btn > .hd-lbl {
+    opacity: 0;
+    transition: opacity 0.4s 0.45s;
+  }
+  .hd-nav.on .hd-navcta {
+    width: 142px;
+    margin-left: 16px;
+    transform: scale(1);
+  }
+  .hd-nav.on .hd-navcta .hd-btn > .hd-lbl {
+    opacity: 1;
+  }
+  .hd-nav.on .hd-login {
+    padding-right: 0;
+  }
+
+  /* ---------- button with dot → arrow circle ---------- */
+  .hd-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 46px 0 18px;
+    border-radius: 999px;
+    background: var(--hd-ink);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .hd-btn:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+  .hd-btn .hd-dot {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--hd-dot);
+    box-shadow: 0 0 10px rgba(126, 200, 240, 0.7);
+    transition:
+      width 0.45s var(--hd-ease),
+      height 0.45s var(--hd-ease),
+      margin 0.45s var(--hd-ease),
+      right 0.45s var(--hd-ease),
+      box-shadow 0.45s;
+    display: grid;
+    place-items: center;
+  }
+  .hd-btn .hd-dot svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.3s 0.05s,
+      transform 0.45s var(--hd-ease);
+  }
+  .hd-btn:hover .hd-dot {
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    right: 5px;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  .hd-btn:hover .hd-dot svg {
+    opacity: 1;
+    transform: none;
+  }
+  .hd-btn.hd-lg {
+    height: 62px;
+    padding: 0 62px 0 28px;
+    font-size: 17px;
+  }
+  .hd-btn.hd-lg .hd-dot {
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    right: 24px;
+  }
+  .hd-btn.hd-lg:hover .hd-dot {
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    right: 7px;
+  }
+  .hd-btn.hd-lg .hd-dot svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---------- hero ---------- */
+  .hd-main {
+    position: relative;
+    z-index: 1;
+  }
+  .hd-hero {
+    position: relative;
+    height: 100vh;
+    min-height: 640px;
+    padding: 0 var(--hd-gut);
+  }
+  .hd-h1 {
+    position: absolute;
+    left: var(--hd-gut);
+    top: 21.5vh;
+    font-weight: 400;
+    font-size: clamp(34px, 4.65vw, 70px);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+  .hd-trust {
+    position: absolute;
+    left: var(--hd-gut);
+    top: 58vh;
+    font-size: clamp(15px, 1.28vw, 19px);
+    letter-spacing: -0.015em;
+    color: var(--hd-ink);
+  }
+  .hd-hero .hd-btn.hd-lg {
+    position: absolute;
+    left: var(--hd-gut);
+    bottom: 7.5vh;
+  }
+  .hd-logos {
+    position: absolute;
+    right: 0;
+    width: 50%;
+    top: 55vh;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr 1fr;
+  }
+  .hd-logos .hd-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: #355066;
+  }
+  .hd-logos .hd-cell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(8, 47, 73, 0.08),
+      rgba(8, 47, 73, 0.05)
+    );
+  }
+  .hd-logos .hd-cell:nth-child(n + 5)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: rgba(8, 47, 73, 0.06);
+  }
+  .hd-mark {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .hd-mark svg {
+    height: 20px;
+    width: auto;
+  }
+
+  /* reveal: per-char colour/blur set from JS */
+  .hd-rv .hd-ch {
+    display: inline;
+    color: transparent;
+    transition: none;
+  }
+  .hd-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .hd-fade-up {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .hd-ready .hd-fade-up {
+    animation: hd-fu 0.9s var(--hd-ease) forwards;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes hd-fu {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- statement (pinned) ---------- */
+  .hd-statement {
+    position: relative;
+    height: 306vh;
+    margin-top: -31vh;
+    pointer-events: none;
+  }
+  .hd-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 0 var(--hd-gut);
+  }
+  .hd-stmt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 41.5vh;
+    text-align: center;
+    font-weight: 400;
+    font-size: clamp(20px, 2.8vw, 42px);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--hd-ink);
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  /* ---------- dark split ---------- */
+  .hd-split {
+    position: relative;
+    z-index: 2;
+    background: var(--hd-panel);
+    color: #fff;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 58.3% 41.7%;
+  }
+  .hd-split-l {
+    position: relative;
+    padding-left: var(--hd-gut);
+  }
+  .hd-split-l::before {
+    content: '';
+    position: absolute;
+    left: var(--hd-gut);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--hd-panel-line);
+  }
+  .hd-h2 {
+    font-weight: 400;
+    font-size: clamp(32px, 3.15vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    padding: 21vh 0 0 6.2vw;
+    max-width: 14em;
+  }
+  .hd-row {
+    margin-top: 6.4vh;
+    border-top: 1px solid var(--hd-panel-line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 24px;
+    padding: 3vh 6vw 0 6.2vw;
+  }
+  .hd-row h3 {
+    font-weight: 400;
+    font-size: clamp(17px, 1.4vw, 21px);
+    letter-spacing: -0.02em;
+  }
+  .hd-row p {
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.5);
+    max-width: 20em;
+  }
+  .hd-row p b {
+    font-weight: 500;
+    color: #fff;
+  }
+  .hd-row p a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .hd-split-r {
+    position: relative;
+    overflow: hidden;
+  }
+  .hd-split-r img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    transform: scale(1.08);
+    transform-origin: 50% 60%;
+    will-change: transform;
+  }
+
+  @media (max-width: 820px) {
+    .hd-links {
+      display: none;
+    }
+    .hd-nav {
+      height: 54px;
+      top: 12px;
+    }
+    .hd-nav.on .hd-navcta {
+      margin-left: 8px;
+    }
+    .hd-login {
+      padding: 0 6px;
+    }
+    /* Keyly API: the links live in a menu on phones; its button (shown below
+     * 821px in public-header.tsx) takes the place of the sign-in text. */
+    .hd-nav .hd-login {
+      display: none;
+    }
+    .hd-h1 {
+      top: 17vh;
+      font-size: 7.4vw;
+      white-space: normal;
+    }
+    .hd-stmt {
+      white-space: normal;
+      font-size: 23px;
+      max-width: 15em;
+    }
+    .hd-stmt br {
+      display: none;
+    }
+    .hd-mark {
+      font-size: 11px !important;
+    }
+    .hd-trust {
+      top: 44vh;
+    }
+    .hd-logos {
+      left: 0;
+      width: auto;
+      top: 50vh;
+      bottom: 18vh;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .hd-mark span {
+      display: none;
+    }
+    .hd-hero .hd-btn.hd-lg {
+      bottom: 6vh;
+    }
+    .hd-split {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 70vh;
+    }
+    .hd-h2 {
+      padding: 16vh 0 0 6vw;
+    }
+    .hd-row {
+      grid-template-columns: 1fr;
+      padding: 3vh 6vw 6vh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hd-nav,
+    .hd-ready .hd-fade-up {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

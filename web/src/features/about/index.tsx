@@ -199,7 +199,7 @@ export function About() {
 
   if (!hasContent) {
     return (
-      <PublicLayout showMainContainer={false}>
+      <PublicLayout showMainContainer={false} glow>
         <LicenseSection />
       </PublicLayout>
     )
@@ -234,7 +234,7 @@ export function About() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <PublicLayout showMainContainer={false} glow>
       <div className='mx-auto max-w-6xl px-4 pt-28 pb-8'>
         <RichContent
           mode='markdown'

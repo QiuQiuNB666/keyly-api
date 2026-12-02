@@ -252,7 +252,10 @@ export function Footer(props: FooterProps) {
   // attribution, modification notice and source offer.
   return (
     <footer
-      className={cn('border-border/60 relative z-10 border-t', props.className)}
+      className={cn(
+        'border-border/60 bg-background relative z-10 border-t',
+        props.className
+      )}
     >
       <div className='mx-auto max-w-7xl px-4 py-6 md:px-8'>
         {isDemoSiteMode && (

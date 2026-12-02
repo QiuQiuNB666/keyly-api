@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
+import { HaldenDot } from '@/components/halden-dot'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -33,8 +34,10 @@ import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
+import { useHaldenNavStore } from '@/stores/halden-nav-store'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
+import { KEYLY_SHOP_URL } from '../constants'
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
 
@@ -60,6 +63,8 @@ export interface PublicHeaderProps {
   showAuthButtons?: boolean
   showNotifications?: boolean
   className?: string
+  /** Keyly API: hide the call-to-action pill until the home page pops it. */
+  revealCta?: boolean
 }
 
 export function PublicHeader(props: PublicHeaderProps) {
@@ -75,9 +80,12 @@ export function PublicHeader(props: PublicHeaderProps) {
     showNotifications = true,
   } = props
 
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const [scrolled, setScrolled] = useState(false)
+  const ctaPopped = useHaldenNavStore((state) => state.ctaOn)
+  const ctaOn = props.revealCta ? ctaPopped : true
+  const isSimplifiedChinese =
+    (i18n.resolvedLanguage || i18n.language) === 'zhCN'
   const [mobileOpen, setMobileOpen] = useState(false)
   const [authPromptTarget, setAuthPromptTarget] =
     useState<AuthPromptTarget | null>(null)
@@ -111,43 +119,13 @@ export function PublicHeader(props: PublicHeaderProps) {
   if (customLogo) logoContent = customLogo
   if (loading) logoContent = <Skeleton className='size-full rounded-md' />
 
-  let authContent = (
-    <>
-      <Link
-        to='/sign-in'
-        className='text-foreground text-sm tracking-wide transition-opacity hover:opacity-70'
-      >
-        {t('Sign in')}
-      </Link>
-      <Link
-        to='/sign-up'
-        className='bg-primary text-primary-foreground hover:bg-primary/80 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition-colors'
-      >
-        {t('Sign up free')}
-      </Link>
-    </>
+  let accountContent: ReactNode = (
+    <Link to='/sign-in' className='hd-login'>
+      {t('Sign in')}
+    </Link>
   )
-  if (isAuthenticated) {
-    authContent = (
-      <>
-        <Link
-          to='/dashboard'
-          className='bg-primary text-primary-foreground hover:bg-primary/80 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition-colors'
-        >
-          {t('Console')}
-        </Link>
-        <ProfileDropdown />
-      </>
-    )
-  }
-  if (loading) authContent = <Skeleton className='h-10 w-36 rounded-full' />
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  if (isAuthenticated) accountContent = <ProfileDropdown />
+  if (loading) accountContent = <Skeleton className='h-8 w-16 rounded-full' />
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -219,134 +197,130 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      {/* Keyly API: MotionSites "Palomar Labs" nav — links left, logo centered,
-          text sign-in + sky pill right; transparent, frosted white on scroll. */}
+      {/* Keyly API: the Halden pill navbar — brand left, links centred, sign-in
+          and the navy call-to-action pill right (styles/halden.css). On the
+          home page the pill pops in from the statement's scroll; elsewhere it
+          is shown from the start. Phones: links move into the menu. */}
       <header
-        className={cn(
-          'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300',
-          scrolled &&
-            'bg-background/90 shadow-[0_1px_2px_rgba(0,0,0,0.05)] backdrop-blur-md'
-        )}
+        className={cn('hd-nav', ctaOn && 'on', isSimplifiedChinese && 'hd-cjk')}
       >
-        <nav className='relative mx-auto flex h-20 max-w-7xl items-center px-4 md:px-8'>
-          {/* Desktop nav (left) */}
-          <div className='keyly-down hidden min-w-0 items-center gap-8 lg:flex'>
-            {links.map((link) => {
-              const isActive = pathname === link.href
-              const linkClassName = cn(
-                'text-foreground min-w-0 truncate text-sm tracking-wide transition-opacity duration-200 hover:opacity-70',
-                isActive && 'font-medium',
-                link.disabled && 'pointer-events-none opacity-50'
-              )
-              if (link.external) {
-                return (
-                  <a
-                    key={`${link.title}:${link.href}`}
-                    href={link.href}
-                    title={t(link.title)}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-disabled={link.disabled}
-                    tabIndex={link.disabled ? -1 : undefined}
-                    onClick={(event) => handleNavLinkClick(event, link)}
-                    className={linkClassName}
-                  >
-                    {t(link.title)}
-                  </a>
-                )
-              }
+        <Link to={homeUrl} className='hd-brand'>
+          <span className='hd-brand-mark flex items-center justify-center'>
+            {logoContent}
+          </span>
+          <span className='max-w-48 truncate' title={displaySiteName}>
+            {loading ? <Skeleton className='h-5 w-24' /> : displaySiteName}
+          </span>
+        </Link>
+        <SystemUpdateAction presentation='version' />
+
+        <nav className='hd-links' aria-label={t('Main navigation')}>
+          {links.map((link) => {
+            const linkClassName = cn(
+              link.disabled && 'pointer-events-none opacity-50'
+            )
+            if (link.external) {
               return (
-                <Link
+                <a
                   key={`${link.title}:${link.href}`}
-                  to={link.href}
+                  href={link.href}
                   title={t(link.title)}
-                  disabled={link.disabled}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-disabled={link.disabled}
+                  tabIndex={link.disabled ? -1 : undefined}
                   onClick={(event) => handleNavLinkClick(event, link)}
                   className={linkClassName}
                 >
                   {t(link.title)}
-                </Link>
+                </a>
               )
-            })}
-          </div>
-
-          {/* Logo (centered) */}
-          <div className='keyly-down absolute left-1/2 flex -translate-x-1/2 items-center gap-1 [animation-delay:120ms]'>
-            <Link to={homeUrl} className='flex min-w-0 items-center gap-2'>
-              <div className='flex size-5 shrink-0 items-center justify-center'>
-                {logoContent}
-              </div>
-              <span
-                className='text-foreground max-w-48 truncate text-xl font-normal tracking-tight'
-                title={displaySiteName}
+            }
+            return (
+              <Link
+                key={`${link.title}:${link.href}`}
+                to={link.href}
+                title={t(link.title)}
+                disabled={link.disabled}
+                onClick={(event) => handleNavLinkClick(event, link)}
+                className={linkClassName}
               >
-                {loading ? <Skeleton className='h-5 w-24' /> : displaySiteName}
-              </span>
-            </Link>
-            <SystemUpdateAction presentation='version' />
-          </div>
-
-          {/* Right: optional switches + auth */}
-          <div className='keyly-down ml-auto hidden items-center gap-5 [animation-delay:240ms] lg:flex'>
-            {showLanguageSwitcher && <LanguageSwitcher />}
-            {showThemeSwitch && <ThemeSwitch />}
-            {showNotifications && isAuthenticated && (
-              <NotificationPopover
-                open={notifications.popoverOpen}
-                onOpenChange={notifications.setPopoverOpen}
-                unreadCount={notifications.unreadCount}
-                activeTab={notifications.activeTab}
-                onTabChange={notifications.setActiveTab}
-                notice={notifications.notice}
-                announcements={notifications.announcements}
-                loading={notifications.loading}
-              />
-            )}
-            {showAuthButtons && authContent}
-          </div>
-
-          {/* Mobile: hamburger */}
-          <div className='ml-auto flex shrink-0 items-center gap-2 lg:hidden'>
-            {showAuthButtons && !loading && isAuthenticated && (
-              <ProfileDropdown />
-            )}
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              className='size-9'
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label={t('Toggle navigation menu')}
-            >
-              <div className='relative size-4'>
-                <span
-                  className={cn(
-                    'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                    mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
-                  )}
-                />
-                <span
-                  className={cn(
-                    'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
-                    mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
-                  )}
-                />
-                <span
-                  className={cn(
-                    'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                    mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
-                  )}
-                />
-              </div>
-            </Button>
-          </div>
+                {t(link.title)}
+              </Link>
+            )
+          })}
+          <a href={KEYLY_SHOP_URL} target='_blank' rel='noopener noreferrer'>
+            {t('Buy redeem codes')}
+          </a>
         </nav>
+
+        <div className='hd-right'>
+          {showLanguageSwitcher && <LanguageSwitcher />}
+          {showThemeSwitch && <ThemeSwitch />}
+          {showNotifications && isAuthenticated && (
+            <NotificationPopover
+              open={notifications.popoverOpen}
+              onOpenChange={notifications.setPopoverOpen}
+              unreadCount={notifications.unreadCount}
+              activeTab={notifications.activeTab}
+              onTabChange={notifications.setActiveTab}
+              notice={notifications.notice}
+              announcements={notifications.announcements}
+              loading={notifications.loading}
+            />
+          )}
+          {showAuthButtons && accountContent}
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon'
+            className='size-9 rounded-full min-[821px]:hidden'
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={t('Toggle navigation menu')}
+            aria-expanded={mobileOpen}
+          >
+            <div className='relative size-4'>
+              <span
+                className={cn(
+                  'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+                  mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
+                )}
+              />
+              <span
+                className={cn(
+                  'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
+                  mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
+                )}
+              />
+              <span
+                className={cn(
+                  'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+                  mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
+                )}
+              />
+            </div>
+          </Button>
+          {showAuthButtons && (
+            <div className='hd-navcta' data-testid='nav-cta'>
+              <Link
+                to='/dashboard'
+                className='hd-btn'
+                tabIndex={ctaOn ? undefined : -1}
+                aria-hidden={ctaOn ? undefined : true}
+              >
+                <span className='hd-lbl'>{t('Go to console')}</span>
+                <HaldenDot />
+              </Link>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* Mobile full-screen overlay */}
       <div
         className={cn(
-          'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
+          'hd-mobile-menu bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] min-[821px]:pointer-events-none min-[821px]:hidden',
+          isSimplifiedChinese && 'hd-cjk',
           mobileOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
@@ -397,6 +371,25 @@ export function PublicHeader(props: PublicHeaderProps) {
                 </Link>
               )
             })}
+            <a
+              href={KEYLY_SHOP_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                'text-muted-foreground flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                mobileOpen
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-4 opacity-0'
+              )}
+              style={{
+                transitionDelay: mobileOpen
+                  ? `${100 + links.length * 50}ms`
+                  : '0ms',
+              }}
+            >
+              {t('Buy redeem codes')}
+            </a>
           </nav>
 
           <div
@@ -414,7 +407,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 onClick={() => setMobileOpen(false)}
                 className='bg-primary text-primary-foreground inline-flex h-11 items-center justify-center rounded-full text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
               >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
+                {isAuthenticated ? t('Go to console') : t('Sign in')}
               </Link>
             )}
           </div>

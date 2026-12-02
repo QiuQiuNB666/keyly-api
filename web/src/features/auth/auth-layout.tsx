@@ -16,51 +16,23 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-
-import { Skeleton } from '@/components/ui/skeleton'
-import { useSystemConfig } from '@/hooks/use-system-config'
+import { HaldenGlow } from '@/components/halden-glow'
+import { PublicHeader } from '@/components/layout'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
-  const { t } = useTranslation()
-  const { systemName, logo, loading } = useSystemConfig()
-
-  // Keyly API: same bar as the public header (logo centered, h-20), light
-  // form column with pill inputs / submit buttons.
+  // Keyly API (Halden): the same pill navbar as the public pages and the
+  // design's bowl glow at rest behind the form; pill inputs and submit
+  // buttons (navy via the buyer tokens).
   return (
-    <div className='bg-background relative grid min-h-svh max-w-none'>
-      <header className='absolute inset-x-0 top-0 z-10 flex h-20 items-center justify-center'>
-        <Link
-          to='/'
-          className='keyly-down flex items-center gap-2 transition-opacity hover:opacity-70'
-        >
-          <div className='relative size-5'>
-            {loading ? (
-              <Skeleton className='absolute inset-0 rounded-md' />
-            ) : (
-              <img
-                src={logo}
-                alt={t('Logo')}
-                className='size-5 object-contain'
-              />
-            )}
-          </div>
-          {loading ? (
-            <Skeleton className='h-6 w-24' />
-          ) : (
-            <span className='text-foreground text-xl font-normal tracking-tight'>
-              {systemName}
-            </span>
-          )}
-        </Link>
-      </header>
-      <div className='container flex items-center pt-20'>
-        <div className='keyly-up mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 [animation-delay:240ms] sm:w-[440px] sm:p-8 [&_button[type=submit]]:h-11 [&_button[type=submit]]:rounded-full [&_input:not([type=checkbox])]:h-11 [&_input:not([type=checkbox])]:rounded-full [&_input:not([type=checkbox])]:px-5'>
+    <div className='bg-background relative grid min-h-svh max-w-none overflow-x-clip'>
+      <HaldenGlow />
+      <PublicHeader />
+      <div className='relative z-10 container flex items-center pt-20'>
+        <div className='keyly-up mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 [animation-delay:240ms] sm:w-[440px] sm:p-8 [&_button[type=submit]]:h-11 [&_button[type=submit]]:rounded-full [&_input:not([type=checkbox])]:h-11 [&_input:not([type=checkbox])]:rounded-full [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:px-5'>
           {children}
         </div>
       </div>

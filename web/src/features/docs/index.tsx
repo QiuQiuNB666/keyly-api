@@ -72,7 +72,7 @@ export function DocsPage(props: { slug: string }) {
   const next = DOC_PAGES[index + 1]
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <PublicLayout showMainContainer={false} glow>
       <div className='mx-auto grid max-w-7xl gap-10 px-4 pt-28 pb-20 md:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16'>
         {/* Keyly API (P2): left sidebar on desktop; on phones the table of
             contents collapses into a 「目录」 button above the title. */}

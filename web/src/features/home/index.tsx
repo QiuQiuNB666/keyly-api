@@ -24,7 +24,7 @@ import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 
-import { KeylyHero } from './components'
+import { HaldenHome } from './components'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -117,9 +117,10 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      {/* Keyly API: single hero replaces the stock sections (no stat counters) */}
-      <KeylyHero />
+    // Keyly API: the Halden home (glow, letter reveal, pinned statement, dark
+    // split). The navbar's call-to-action pops in from the statement's scroll.
+    <PublicLayout showMainContainer={false} headerProps={{ revealCta: true }}>
+      <HaldenHome />
     </PublicLayout>
   )
 }

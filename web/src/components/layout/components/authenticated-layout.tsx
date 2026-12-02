@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useLayoutEffect } from 'react'
+
 import { CommandMenu } from '@/components/command-menu'
 import { AnimatedOutlet } from '@/components/page-transition'
 import { SkipToMain } from '@/components/skip-to-main'
@@ -34,6 +36,21 @@ import { AppSidebar } from './app-sidebar'
 import { BalanceAlertBanner } from './balance-alert-banner'
 import { MobileBottomNav } from './mobile-bottom-nav'
 
+/**
+ * Keyly API: buyer-facing pages use the Halden tokens (theme.css). While the
+ * admin console is mounted, <html> carries `keyly-admin-shell` so the admin
+ * pages — and their dialogs/menus portalled to <body> — keep the direction-B
+ * look. A layout effect, so the class is set before the first admin paint.
+ */
+function AdminShellRootClass() {
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.classList.add('keyly-admin-shell')
+    return () => root.classList.remove('keyly-admin-shell')
+  }, [])
+  return null
+}
+
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
 }
@@ -51,6 +68,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   if (!isBuyer) {
     return (
       <AdminShellContext.Provider value>
+        <AdminShellRootClass />
         <LayoutProvider>
           <SearchProvider>
             <SidebarProvider

@@ -20,6 +20,9 @@ For commercial licensing, please contact support@quantumnous.com
  * Layout constants and configurations
  */
 
+/** Keyly API: where redeem codes are sold (linked from the public navbar). */
+export const KEYLY_SHOP_URL = 'https://keylyai.com'
+
 /**
  * Animation variants for mobile drawer
  */

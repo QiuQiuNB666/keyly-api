@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { HaldenGlow } from '@/components/halden-glow'
+
 import type { TopNavLink } from '../types'
 import { Footer } from './footer'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
@@ -33,6 +35,8 @@ type PublicLayoutProps = {
   siteName?: string
   /** Keyly API: slim footer with license link + attribution (default on). */
   showFooter?: boolean
+  /** Keyly API (Halden): the bowl glow at rest behind the page header. */
+  glow?: boolean
 }
 
 export function PublicLayout(props: PublicLayoutProps) {
@@ -49,13 +53,16 @@ export function PublicLayout(props: PublicLayoutProps) {
         {...props.headerProps}
       />
 
-      {props.showMainContainer !== false ? (
-        <main className='container px-4 py-6 pt-20 md:px-4'>
-          {props.children}
-        </main>
-      ) : (
-        props.children
-      )}
+      {props.glow && <HaldenGlow />}
+      <div className={props.glow ? 'relative' : undefined}>
+        {props.showMainContainer !== false ? (
+          <main className='container px-4 py-6 pt-20 md:px-4'>
+            {props.children}
+          </main>
+        ) : (
+          props.children
+        )}
+      </div>
 
       {props.showFooter !== false && <Footer />}
     </div>

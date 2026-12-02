@@ -159,7 +159,7 @@ export function Pricing() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <PublicLayout showMainContainer={false} glow>
       <div className='relative'>
         {/* Keyly API: gradient glow removed — solid white like the C mockup */}
         <PageTransition className='relative mx-auto w-full max-w-7xl px-4 pt-20 pb-10 md:px-8'>
