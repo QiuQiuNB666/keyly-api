@@ -460,7 +460,9 @@ For commercial licensing, please contact support@quantumnous.com
     font-size: clamp(32px, 3.15vw, 48px);
     line-height: 1.08;
     letter-spacing: -0.03em;
-    padding: 21vh 0 0 6.2vw;
+    /* 182px: once the footer has scrolled in (split top at -65), the text
+     * still clears the navbar pill (bottom 80) on short windows */
+    padding: max(21vh, 182px) 0 0 6.2vw;
     max-width: 14em;
   }
   .hd-row {
@@ -678,6 +680,22 @@ For commercial licensing, please contact support@quantumnous.com
     .hd-row {
       grid-template-columns: 1fr;
       padding: 3vh 6vw 6vh;
+    }
+  }
+
+  /* landscape phones: the taller title top leaves little room, so the pitch
+   * row stacks (full-width paragraph) instead of stretching the split */
+  @media (min-width: 821px) and (max-height: 480px) {
+    .hd-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 16px;
+      padding-top: 12px;
+    }
+    .hd-row p {
+      max-width: none;
+      font-size: 12px;
+      line-height: 1.3;
     }
   }
 
