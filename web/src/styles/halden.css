@@ -56,7 +56,8 @@ For commercial licensing, please contact support@quantumnous.com
   --hd-panel-line: rgba(255, 255, 255, 0.12);
   --hd-gut: clamp(20px, 5.7vw, 82px);
   --hd-ease: cubic-bezier(0.22, 0.7, 0.2, 1);
-  --hd-font: 'Inter Tight', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+  --hd-font:
+    'Inter Tight', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Noto Sans SC', system-ui, sans-serif;
 }
 
@@ -70,7 +71,8 @@ For commercial licensing, please contact support@quantumnous.com
   }
   /* Simplified Chinese: the bundled subset covers every glyph in these blocks. */
   .hd-cjk {
-    --hd-font: 'Inter Tight', 'KY Hei SC', 'PingFang SC', 'Hiragino Sans GB',
+    --hd-font:
+      'Inter Tight', 'KY Hei SC', 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   }
   .hd-root {
@@ -489,20 +491,71 @@ For commercial licensing, please contact support@quantumnous.com
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  /* Keyly API: the right column is a product shot, not a full-bleed photo.
+   * Solid accent ground with the console as a window on it. Desktop: the
+   * window bleeds off the right edge only; the 168px top keeps it clear of
+   * the navbar pill (bottom 71px) once the footer (65px) has scrolled in.
+   * Phones: a portrait shot, whole window with ground on every side.
+   * ponytail: assumes the split is 100vh tall; revisit if its copy grows. */
   .hd-split-r {
     position: relative;
     overflow: hidden;
+    background: var(--hd-accent);
+    display: flex;
+    align-items: center;
+    padding: 168px 0 40px clamp(24px, 3.4vw, 64px);
   }
-  .hd-split-r img {
-    position: absolute;
-    inset: 0;
+  .hd-shot {
     width: 100%;
-    height: 100%;
+    border: 1px solid rgba(8, 47, 73, 0.18);
+    border-right: 0;
+    border-radius: 16px 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 32px 64px -32px rgba(8, 47, 73, 0.6);
+    opacity: 0;
+    transition: opacity 0.6s var(--hd-ease);
+  }
+  .hd-shot[data-ready] {
+    opacity: 1;
+  }
+  .hd-shot picture {
+    display: block;
+  }
+  .hd-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
     max-width: none;
-    object-fit: cover;
     transform: scale(1.08);
-    transform-origin: 50% 60%;
+    transform-origin: 0 0;
     will-change: transform;
+  }
+  @media (max-width: 820px) {
+    .hd-split-r {
+      justify-content: center;
+      padding: 32px 24px 40px;
+    }
+    .hd-shot {
+      border-right: 1px solid rgba(8, 47, 73, 0.18);
+      border-radius: 20px;
+    }
+    .hd-shot img {
+      transform-origin: 50% 30%;
+    }
+  }
+  /* the 320px-wide shot (1280x1976): never above its pixels, and short
+   * enough to sit whole between the navbar and the footer at the end of
+   * the page (220px = navbar + footer + gaps); 12px text stays >= 10px */
+  @media (max-width: 600px) {
+    .hd-shot {
+      width: min(100%, 420px, calc((100svh - 220px) * 0.6478));
+    }
+  }
+  @media (max-width: 374px) {
+    .hd-split-r {
+      padding: 24px 14px 32px;
+    }
   }
 
   /* Keyly API: the wall cells hold features, not logos, so medium widths
@@ -611,7 +664,7 @@ For commercial licensing, please contact support@quantumnous.com
     }
     .hd-split {
       grid-template-columns: 1fr;
-      grid-template-rows: auto 70vh;
+      grid-template-rows: auto auto;
     }
     .hd-h2 {
       padding: 16vh 0 0 6vw;
@@ -627,6 +680,9 @@ For commercial licensing, please contact support@quantumnous.com
     .hd-ready .hd-fade-up {
       animation: none;
       opacity: 1;
+      transform: none;
+    }
+    .hd-shot img {
       transform: none;
     }
   }

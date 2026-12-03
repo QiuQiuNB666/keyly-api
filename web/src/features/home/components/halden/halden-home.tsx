@@ -36,7 +36,9 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 import { useHaldenNavStore } from '@/stores/halden-nav-store'
 
-import consoleOverview from '../../assets/console-overview.webp'
+import consolePhone from '../../assets/console-phone.webp'
+import consoleTablet from '../../assets/console-tablet.webp'
+import consoleWide from '../../assets/console-wide.webp'
 import { FeatureWall } from './feature-wall'
 import { RevealText, type RevealSegment } from './reveal-text'
 
@@ -85,8 +87,21 @@ export function HaldenHome() {
     const h2El = h2Ref.current
     const row = rowRef.current
     const image = imageRef.current
-    if (!root || !ctx || !h1El || !stmtEl || !split || !h2El || !row || !image) {
+    if (
+      !root ||
+      !ctx ||
+      !h1El ||
+      !stmtEl ||
+      !split ||
+      !h2El ||
+      !row ||
+      !image
+    ) {
       return
+    }
+    // onLoad can fire before hydration when the shot is already cached
+    if (image.complete && image.naturalWidth) {
+      image.closest('.hd-shot')?.setAttribute('data-ready', '')
     }
 
     const reduceMotion = window.matchMedia(
@@ -146,8 +161,10 @@ export function HaldenHome() {
         row.style.opacity = show ? '1' : '0'
         row.style.transform = show ? 'none' : 'translateY(14px)'
       }
-      const sp = clamp01(1 - top / vh)
-      image.style.transform = `scale(${(1.08 - sp * 0.08).toFixed(4)})`
+      if (!reduceMotion) {
+        const sp = clamp01(1 - top / vh)
+        image.style.transform = `scale(${(1.08 - sp * 0.08).toFixed(4)})`
+      }
     }
 
     let introFrame = 0
@@ -261,13 +278,36 @@ export function HaldenHome() {
             </div>
           </div>
           <div className='hd-split-r'>
-            <img
-              ref={imageRef}
-              src={consoleOverview}
-              alt={t('home.halden.imageAlt')}
-              loading='lazy'
-              decoding='async'
-            />
+            <div className='hd-shot'>
+              <picture>
+                <source
+                  media='(max-width: 600px)'
+                  srcSet={consolePhone}
+                  width={1280}
+                  height={1976}
+                />
+                <source
+                  media='(max-width: 820px)'
+                  srcSet={consoleTablet}
+                  width={2400}
+                  height={2132}
+                />
+                <img
+                  ref={imageRef}
+                  src={consoleWide}
+                  width={2052}
+                  height={1659}
+                  alt={t('home.halden.imageAlt')}
+                  loading='lazy'
+                  decoding='async'
+                  onLoad={(e) =>
+                    e.currentTarget
+                      .closest('.hd-shot')
+                      ?.setAttribute('data-ready', '')
+                  }
+                />
+              </picture>
+            </div>
           </div>
         </section>
       </div>
